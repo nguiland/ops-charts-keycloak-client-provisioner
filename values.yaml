@@ -78,7 +78,9 @@ job:
   activeDeadlineSeconds: 600
 
   # Maximum time spent waiting for Keycloak.
-  readinessAttempts: 60
+  # Keep readiness polling comfortably within activeDeadlineSeconds, including
+  # the bounded duration of each HTTP probe.
+  readinessAttempts: 40
   readinessIntervalSeconds: 5
 
 jq:

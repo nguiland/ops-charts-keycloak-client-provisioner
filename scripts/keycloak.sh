@@ -1,5 +1,11 @@
 #!/bin/sh
 
+# Bound network calls so the Job can report failures before its active deadline.
+CURL_CONNECT_TIMEOUT_SECONDS=5
+CURL_REQUEST_TIMEOUT_SECONDS=20
+KEYCLOAK_PROBE_CONNECT_TIMEOUT_SECONDS=2
+KEYCLOAK_PROBE_REQUEST_TIMEOUT_SECONDS=5
+
 http_request() {
   method=$1
   url=$2
@@ -10,6 +16,8 @@ http_request() {
       curl \
         --silent \
         --show-error \
+        --connect-timeout "$CURL_CONNECT_TIMEOUT_SECONDS" \
+        --max-time "$CURL_REQUEST_TIMEOUT_SECONDS" \
         --output "$HTTP_RESPONSE_FILE" \
         --write-out '%{http_code}' \
         --request "$method" \
@@ -23,6 +31,8 @@ http_request() {
       curl \
         --silent \
         --show-error \
+        --connect-timeout "$CURL_CONNECT_TIMEOUT_SECONDS" \
+        --max-time "$CURL_REQUEST_TIMEOUT_SECONDS" \
         --output "$HTTP_RESPONSE_FILE" \
         --write-out '%{http_code}' \
         --request "$method" \
@@ -45,6 +55,8 @@ wait_for_keycloak() {
     status=$(
       curl \
         --silent \
+        --connect-timeout "$KEYCLOAK_PROBE_CONNECT_TIMEOUT_SECONDS" \
+        --max-time "$KEYCLOAK_PROBE_REQUEST_TIMEOUT_SECONDS" \
         --output /dev/null \
         --write-out '%{http_code}' \
         "$url" || true
@@ -76,6 +88,8 @@ authenticate() {
     curl \
       --silent \
       --show-error \
+      --connect-timeout "$CURL_CONNECT_TIMEOUT_SECONDS" \
+      --max-time "$CURL_REQUEST_TIMEOUT_SECONDS" \
       --output "$HTTP_RESPONSE_FILE" \
       --write-out '%{http_code}' \
       --request POST \
